@@ -38,7 +38,7 @@ function createMainWindow() {
     // Stop the app if the local development renderer cannot load.
     void window.loadURL(rendererURL).catch((error) => {
       console.error('Failed to load the desktop development renderer.', error);
-      app.quit();
+      app.exit(1);
     });
     return;
   }
@@ -46,7 +46,7 @@ function createMainWindow() {
   // Stop the app if the built renderer cannot load.
   void window.loadFile(productionEntry).catch((error) => {
     console.error('Failed to load the built desktop renderer.', error);
-    app.quit();
+    app.exit(1);
   });
 }
 
@@ -59,7 +59,7 @@ app.whenReady()
   // Exit safely if Electron initialization fails.
   .catch((error) => {
     console.error('Failed to start the Blackout desktop application.', error);
-    app.quit();
+    app.exit(1);
   });
 
 // Quit the desktop process when its last window closes.

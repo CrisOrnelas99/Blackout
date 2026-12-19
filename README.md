@@ -207,7 +207,8 @@ go run .
 The API currently exposes only `GET /health/live` and `GET /health/ready` on
 `127.0.0.1:8080`.
 
-Install desktop dependencies and start the Electron shell from PowerShell:
+In a second PowerShell session opened at the repository root, install desktop
+dependencies and start the Electron shell:
 
 ```powershell
 Set-Location desktop

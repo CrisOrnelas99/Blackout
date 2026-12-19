@@ -191,9 +191,31 @@ DevSecOps describes how Blackout itself will be developed, secured, and maintain
 
 ## Getting Started
 
-Blackout is currently in the planning and design phase. Installation and development setup instructions will be added once a functional implementation is available.
+Blackout remains in planning and implementation preparation. The repository now
+contains minimal API and Electron startup scaffolding; project, target, and scope
+features are not implemented.
 
-Current priorities include functional and nonfunctional requirements, user experience design, use cases, security workflows, and technical feasibility research.
+Use Go 1.27.5 and Node.js 24.24.0 for the approved MS-01 development baseline.
+
+Start the API from PowerShell:
+
+```powershell
+Set-Location api
+go run .
+```
+
+The API currently exposes only `GET /health/live` and `GET /health/ready` on
+`127.0.0.1:8080`.
+
+Install desktop dependencies and start the Electron shell from PowerShell:
+
+```powershell
+Set-Location desktop
+npm ci
+npm run dev
+```
+
+See `docs/architecture/SDD.md` for the approved runtime and security boundaries.
 
 ## Responsible Use
 

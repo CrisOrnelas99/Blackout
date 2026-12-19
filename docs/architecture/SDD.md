@@ -132,8 +132,7 @@ blackout/
 │   ├── tests/         # API-level collections and integration support
 │   ├── main.go        # API process entry point
 │   └── Dockerfile
-├── desktop/
-│   └── ui/            # Electron application and its UI
+├── desktop/           # Electron application and its UI
 ├── crawler/           # later milestone; add implementation when approved
 ├── ai-agent/          # later milestone; add implementation when approved
 └── docs/
@@ -142,7 +141,7 @@ blackout/
 Go unit tests remain alongside the package code they test as `*_test.go`; the
 `api/tests/` directory is for API-level test assets such as Bruno collections and
 integration-test support. Electron main, preload, renderer, and any safe shared
-contracts should be organized within `desktop/ui/` according to the selected
+contracts should be organized within `desktop/` according to the selected
 Electron tooling, preserving their trust boundaries.
 
 The folder names do not change component ownership. The following boundaries must
@@ -280,8 +279,14 @@ authentication credentials and external provider secrets are not part of E0.
 The clean-checkout workflow is explicit: use PowerShell `Copy-Item .env.example .env`,
 replace the database password with a random local value, then run
 `docker compose up --build` from the repository root for the API and PostgreSQL.
-Install and start the desktop separately with `npm ci` and `npm run dev` from
-`desktop/ui/`. `docker compose down` stops the services and retains the named
+Before Compose setup is available, run the API locally with `go run .` from `api/`;
+it exposes only `/health/live` and `/health/ready` on `127.0.0.1:8080`. Install and
+start the desktop separately with `npm ci` and `npm run dev` from `desktop/`.
+The desktop development server binds to `127.0.0.1` and starts Electron with
+context isolation, sandboxing, disabled Node integration, web security, denied
+permission requests, and blocked external navigation/windows. `npm run build`
+creates the renderer assets and `npm start` opens the built desktop shell.
+`docker compose down` stops the services and retains the named
 database volume; deleting local database data requires the deliberate
 `docker compose down --volumes` command. Dependency installation is not triggered
 by container startup.
@@ -313,9 +318,11 @@ current and review the supported stable release line when updating pinned versio
 
 MS-01 verification uses Go formatting, focused Go tests, Go static checks, and
 PostgreSQL integration tests for the Core Service. Frontend verification uses the
-approved Vite, Vitest, and React Testing Library baseline. Exact package scripts
-will be defined with the implementation manifests; no commands are invented before
-those manifests exist.
+approved Vite, Vitest, and React Testing Library baseline. Current API and desktop
+startup commands are recorded above. The desktop `npm test` script currently runs
+focused Electron security-policy tests with Node's built-in test runner; additional
+lint, formatting, and test scripts will be introduced with their corresponding
+approved tooling and implementation stories.
 
 ## 13. Testing architecture
 

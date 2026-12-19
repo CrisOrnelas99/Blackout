@@ -97,12 +97,13 @@ Information discovered in one module will be available to other modules through 
 
 | Technology | Intended use |
 | --- | --- |
-| Go | Backend development and security tooling |
-| TypeScript | Frontend development |
-| Git / GitHub | Version control and project management |
-| DevSecOps | Secure development lifecycle |
+| Go 1.27.5, Gin | Core Service API |
+| Electron 45.8.2, React, TypeScript, Node.js 24.24.0 LTS | Desktop application and UI tooling |
+| PostgreSQL, GORM, golang-migrate | Core Service persistence and versioned schema changes |
+| Docker Compose | Local API and database services |
+| Git / GitHub Actions | Version control and planned CI validation |
 
-Frameworks, system architecture, storage, and repository organization will be evaluated during development.
+The initial stack is Go for the Core Service API and Electron with React and TypeScript for the desktop application. PostgreSQL and the API run locally through Docker Compose. Windows is the initial development OS; packaged release platform support remains undecided. See `docs/planning/SRS.md` and `docs/architecture/SDD.md` for the approved MS-01 technical baseline and boundaries.
 
 ## Development Roadmap
 

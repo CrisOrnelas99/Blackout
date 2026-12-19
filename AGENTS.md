@@ -77,9 +77,14 @@ rules for that subtree but must not weaken repository-wide security requirements
 
 - Inspect the smallest relevant slice before editing.
 - Make small, feature-scoped changes.
+- Favor simplicity and clean code: prefer readable, direct solutions over clever
+  abstractions or speculative flexibility.
+- Keep responsibilities cohesive and dependencies limited: high cohesion, low
+  coupling, narrow interfaces, and explicit ownership.
+- Treat security as a design requirement in every change. Validate untrusted input,
+  use least privilege, and fail closed at authorization and trust boundaries.
 - Keep current requirements separate from deferred capabilities.
 - Map implementation work to SRS requirement IDs and backlog items.
-- Preserve high cohesion, low coupling, narrow interfaces, and explicit ownership.
 - Keep DTOs separate from domain and persistence models.
 - Keep controllers thin, services responsible for business rules, and repositories
   responsible for persistence only.
@@ -87,6 +92,17 @@ rules for that subtree but must not weaken repository-wide security requirements
 - Update affected documentation and traceability records with behavioral changes.
 - Keep this file synchronized when repository layout, commands, skills, or required
   workflows change.
+
+## Code comments
+
+- Start each source file with a concise comment describing the file's responsibility
+  and boundary.
+- Add a concise comment above every function and method describing its purpose and
+  relevant contract. Include important inputs, outputs, side effects, and security
+  constraints where they matter.
+- Keep comments accurate and useful; do not narrate obvious statements or duplicate
+  the implementation line by line. Follow the language's documentation conventions,
+  including Go doc-comment rules for exported declarations.
 
 ## Security rules
 

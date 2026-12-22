@@ -207,6 +207,30 @@ go run .
 The API currently exposes only `GET /health/live` and `GET /health/ready` on
 `127.0.0.1:8080`.
 
+To run the API and PostgreSQL in Docker Compose, open PowerShell at the repository
+root. On a clean checkout, create the ignored local configuration from the tracked
+example:
+
+```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
+```
+
+Replace the `POSTGRES_PASSWORD` placeholder with a random local password before
+starting the services. If `.env` already exists, keep it and update it as needed;
+do not overwrite credentials for a database volume you want to keep. Then run:
+
+```powershell
+docker compose up --build
+```
+
+The API is published on `127.0.0.1:8080`; PostgreSQL is available only to the
+Compose network. `docker compose down` stops the services and keeps the database
+volume. Use `docker compose down --volumes` only when you intend to delete its
+local data. The API still exposes health routes only and does not yet connect to
+PostgreSQL.
+
 In a second PowerShell session opened at the repository root, install desktop
 dependencies and start the Electron shell:
 

@@ -6,6 +6,26 @@ import (
 	"testing"
 )
 
+func TestAPIListenAddress(t *testing.T) {
+	tests := []struct {
+		name    string
+		address string
+		want    string
+	}{
+		{name: "defaults to loopback", want: "127.0.0.1:8080"},
+		{name: "uses configured address", address: "0.0.0.0:8080", want: "0.0.0.0:8080"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Setenv("API_LISTEN_ADDRESS", test.address)
+			if got := apiListenAddress(); got != test.want {
+				t.Fatalf("apiListenAddress() = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 func TestHealthEndpoints(t *testing.T) {
 	tests := []struct {
 		name string

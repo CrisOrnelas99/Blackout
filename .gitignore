@@ -1,4 +1,5 @@
 /.agents/
+/.env
 /desktop/node_modules/
 /desktop/dist/
 /desktop/coverage/

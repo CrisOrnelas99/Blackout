@@ -3,7 +3,7 @@ pre-commit:
     go-format-check:
       glob: "*.go"
       run: |
-        unformatted_files="$(gofmt -l {staged_files})"
+        unformatted_files="$(gofmt -l {staged_files})" || exit $?
         if [ -n "$unformatted_files" ]; then
           printf 'Go files need formatting:\n%s\n' "$unformatted_files"
           exit 1

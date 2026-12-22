@@ -1,0 +1,23 @@
+pre-commit:
+  commands:
+    go-format-check:
+      glob: "*.go"
+      run: |
+        unformatted_files="$(gofmt -l {staged_files})"
+        if [ -n "$unformatted_files" ]; then
+          printf 'Go files need formatting:\n%s\n' "$unformatted_files"
+          exit 1
+        fi
+      fail_text: Go formatting failed. Format the staged Go files with gofmt.
+    whitespace-check:
+      run: git diff --cached --check
+      fail_text: Staged changes contain whitespace errors. Fix them before committing.
+
+pre-push:
+  commands:
+    api-check:
+      run: cd api && go vet ./... && go test ./...
+      fail_text: API checks failed. Fix the reported issues before pushing.
+    desktop-check:
+      run: cd desktop && npm test && npm run typecheck
+      fail_text: Desktop checks failed. Fix the reported issues before pushing.

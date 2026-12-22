@@ -197,6 +197,21 @@ features are not implemented.
 
 Use Go 1.27.5 and Node.js 24.24.0 for the approved MS-01 development baseline.
 
+### Git hooks
+
+Lefthook runs a staged Go formatting and whitespace check before commits, then
+runs API vet/tests and desktop tests/type-checking before pushes. Install the
+hooks once from PowerShell at the repository root:
+
+```powershell
+go install github.com/evilmartians/lefthook/v2@v2.3.3
+lefthook install
+```
+
+Install desktop dependencies with `npm ci` in `desktop/` before the first push
+so the desktop hook checks can run. Git hooks are local checks; GitHub Actions
+remains the required validation on pull requests.
+
 Start the API from PowerShell:
 
 ```powershell
@@ -233,7 +248,10 @@ choose a different host port; the API listens on port `8080` inside the Compose
 network. PostgreSQL is available only to that network. `docker compose down`
 stops the services and keeps the database volume. Use `docker compose down
 --volumes` only when you intend to delete its local data. The API still exposes
-health routes only and does not yet connect to PostgreSQL.
+health routes only and does not yet connect to PostgreSQL. No schema migrations
+or migration command are implemented in this foundation. When migrations are
+added, run their documented one-shot command before starting the API; API startup
+will not apply them implicitly.
 
 In a second PowerShell session opened at the repository root, install desktop
 dependencies and start the Electron shell:

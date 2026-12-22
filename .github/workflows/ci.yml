@@ -1,0 +1,149 @@
+name: Blackout CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: blackout-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API format, checks, tests, and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: 1.27.5
+          cache-dependency-path: api/go.sum
+
+      - name: Check Go formatting
+        working-directory: api
+        shell: bash
+        run: |
+          unformatted_files="$(gofmt -l .)"
+          if [[ -n "$unformatted_files" ]]; then
+            printf 'Go files need formatting:\n%s\n' "$unformatted_files"
+            exit 1
+          fi
+
+      - name: Run go vet
+        working-directory: api
+        run: go vet ./...
+
+      - name: Run API tests
+        working-directory: api
+        run: go test ./...
+
+      - name: Build API
+        working-directory: api
+        run: go build ./...
+
+  desktop:
+    name: Desktop checks, tests, and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install locked desktop dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Run desktop tests
+        working-directory: desktop
+        run: npm test
+
+      - name: Build desktop
+        working-directory: desktop
+        run: npm run build
+
+  security:
+    name: Security and dependency checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out full history for secret scanning
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: 1.27.5
+          cache-dependency-path: api/go.sum
+
+      - name: Install Gitleaks
+        env:
+          GOBIN: ${{ runner.temp }}/go-tools
+        run: |
+          mkdir -p "$GOBIN"
+          go install github.com/zricethezav/gitleaks/v8@v8.30.0
+
+      - name: Scan repository history for secrets
+        run: ${{ runner.temp }}/go-tools/gitleaks git --redact --no-banner
+
+      - name: Check reachable Go vulnerabilities
+        working-directory: api
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install locked desktop dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Audit desktop dependencies
+        working-directory: desktop
+        run: npm audit --audit-level=high
+
+      - name: Build API image for scanning
+        id: build_api_image
+        run: docker build --tag blackout-api:ci ./api
+
+      - name: Block high and critical API image findings
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: blackout-api:ci
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      - name: Report medium and low API image findings
+        if: always() && steps.build_api_image.outcome == 'success'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: blackout-api:ci
+          scanners: vuln,secret,misconfig
+          severity: MEDIUM,LOW
+          exit-code: "0"

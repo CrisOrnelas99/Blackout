@@ -123,6 +123,11 @@ rules for that subtree but must not weaken repository-wide security requirements
 ## Verification scope
 
 - Run the smallest relevant formatter, static check, and focused test for the change.
+- Do not start Docker Desktop or Compose services for every change. Run container-based
+  verification only when the change affects Dockerfiles, Compose behavior, container
+  networking, or behavior that requires a running container, or when the user asks.
+- For Compose syntax and environment interpolation changes that do not require runtime
+  behavior, `docker compose config` is sufficient and does not require starting services.
 - Add positive, negative, boundary, authorization, and failure tests where applicable.
 - Use controlled fixtures, disposable data, mock external providers, and PostgreSQL
   integration tests for PostgreSQL-specific behavior.

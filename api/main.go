@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"time"
@@ -41,8 +42,13 @@ func apiListenAddress() string {
 
 // checkHealth requests the local readiness route with a bounded timeout.
 func checkHealth() error {
+	address, err := apiHealthcheckAddress(apiListenAddress())
+	if err != nil {
+		return fmt.Errorf("resolve API health check address: %w", err)
+	}
+
 	client := http.Client{Timeout: 2 * time.Second}
-	response, err := client.Get("http://127.0.0.1:8080/health/ready")
+	response, err := client.Get("http://" + address + "/health/ready")
 	if err != nil {
 		return fmt.Errorf("request API readiness: %w", err)
 	}
@@ -52,6 +58,23 @@ func checkHealth() error {
 		return fmt.Errorf("API readiness returned status %d", response.StatusCode)
 	}
 	return nil
+}
+
+// apiHealthcheckAddress maps a configured bind address to a local probe address.
+func apiHealthcheckAddress(bindAddress string) (string, error) {
+	host, port, err := net.SplitHostPort(bindAddress)
+	if err != nil {
+		return "", fmt.Errorf("parse API bind address: %w", err)
+	}
+
+	switch host {
+	case "", "0.0.0.0":
+		host = "127.0.0.1"
+	case "::":
+		host = "::1"
+	}
+
+	return net.JoinHostPort(host, port), nil
 }
 
 // newRouter creates the API router with only liveness and readiness endpoints.

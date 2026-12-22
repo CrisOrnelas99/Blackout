@@ -26,6 +26,33 @@ func TestAPIListenAddress(t *testing.T) {
 	}
 }
 
+func TestAPIHealthcheckAddress(t *testing.T) {
+	tests := []struct {
+		name        string
+		bindAddress string
+		want        string
+		wantErr     bool
+	}{
+		{name: "preserves loopback and default port", bindAddress: "127.0.0.1:8080", want: "127.0.0.1:8080"},
+		{name: "preserves configured port for IPv4 wildcard", bindAddress: "0.0.0.0:9090", want: "127.0.0.1:9090"},
+		{name: "maps empty host to IPv4 loopback", bindAddress: ":8080", want: "127.0.0.1:8080"},
+		{name: "maps IPv6 wildcard to IPv6 loopback", bindAddress: "[::]:8080", want: "[::1]:8080"},
+		{name: "rejects malformed bind address", bindAddress: "invalid-address", wantErr: true},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := apiHealthcheckAddress(test.bindAddress)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("apiHealthcheckAddress() error = %v, wantErr %t", err, test.wantErr)
+			}
+			if err == nil && got != test.want {
+				t.Fatalf("apiHealthcheckAddress() = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 func TestHealthEndpoints(t *testing.T) {
 	tests := []struct {
 		name string
